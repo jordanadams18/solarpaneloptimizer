@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SolarAngle — Fixed Panel Optimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0c0e10;
+  --bg2: #12151a;
+  --bg3: #1a1e26;
+  --bg4: #222738;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #e8eaf0;
+  --text2: #8a90a0;
+  --text3: #555e72;
+  --accent: #f0c040;
+  --accent2: #e89020;
+  --blue: #4a90d9;
+  --green: #3ab87a;
+  --red: #e05050;
+  --font-head: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --r: 8px;
+  --r2: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  background: rgba(12,14,16,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+.logo-text {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.logo-text span { color: var(--accent); }
+.header-tag {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 4rem 2rem 3rem;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+  animation: fadeUp 0.6s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero h1 {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  color: var(--text);
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.hero p {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 560px;
+  margin: 0 auto 2rem;
+  line-height: 1.7;
+}
+.hero-badges {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+.hbadge {
+  font-size: 11px;
+  padding: 4px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  color: var(--text2);
+  letter-spacing: 0.04em;
+}
+.hbadge.lit { border-color: var(--accent); color: var(--accent); }
+
+/* ── MAIN LAYOUT ── */
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 2rem 6rem;
+}
+
+/* ── SECTION HEADER ── */
+.sh {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sh::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ── STEP BLOCKS ── */
+.step {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  animation: fadeUp 0.5s ease both;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--bg4);
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.step-title {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+}
+
+/* ── INPUTS ── */
+.row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 120px; }
+input[type=text], input[type=number], select {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 9px 12px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus { border-color: var(--accent); }
+select option { background: var(--bg3); }
+input::placeholder { color: var(--text3); }
+label.fl { font-size: 11px; color: var(--text2); display: block; margin-bottom: 4px; letter-spacing: 0.04em; }
+
+/* ── BUTTONS ── */
+.btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.cb {
+  padding: 7px 13px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.cb:hover { border-color: var(--accent); color: var(--text); }
+.cb.active { background: var(--bg4); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+
+/* ── ORIENTATION GRID ── */
+.ogrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.ob {
+  padding: 10px 6px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.5;
+  transition: all 0.15s;
+}
+.ob:hover { border-color: var(--accent); color: var(--text); }
+.ob.active { background: var(--bg4); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.ob small { font-size: 10px; color: var(--text3); display: block; }
+.ob.active small { color: var(--accent2); }
+
+/* ── RANGE SLIDERS ── */
+.slider-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 4px;
+  background: var(--bg4);
+  border-radius: 2px;
+  outline: none;
+  border: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.slider-val {
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 38px;
+  color: var(--accent);
+  text-align: right;
+}
+
+/* ── CALC BUTTON ── */
+.calc-btn {
+  width: 100%;
+  padding: 14px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  background: var(--accent);
+  color: #0c0e10;
+  border: none;
+  border-radius: var(--r2);
+  cursor: pointer;
+  margin: 1.5rem 0;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.calc-btn:hover { background: #f8d060; transform: translateY(-1px); }
+.calc-btn:active { transform: translateY(0); }
+.calc-btn:disabled { background: var(--bg4); color: var(--text3); cursor: not-allowed; transform: none; }
+
+/* ── LOADING BAR ── */
+.lbar {
+  height: 2px;
+  background: var(--bg4);
+  border-radius: 1px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  display: none;
+}
+.lbar-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 1px;
+  animation: loadAnim 1.4s ease-in-out infinite;
+  width: 40%;
+}
+@keyframes loadAnim {
+  0% { transform: translateX(-200%); }
+  100% { transform: translateX(350%); }
+}
+
+/* ── RESULTS ── */
+#results { display: none; }
+#results.show { display: block; animation: fadeUp 0.5s ease both; }
+
+.src-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 3px 10px;
+  margin-bottom: 1.5rem;
+}
+.src-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.src-dot.est { background: var(--accent2); }
+
+/* ── METRIC GRID ── */
+.mg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+.mc {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.mc-l { font-size: 10px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 5px; }
+.mc-v { font-size: 22px; font-family: var(--font-head); font-weight: 700; color: var(--text); line-height: 1; }
+.mc-s { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.mc.accent .mc-v { color: var(--accent); }
+.mc.green .mc-v { color: var(--green); }
+.mc.blue .mc-v { color: var(--blue); }
+
+/* ── CHART CONTAINERS ── */
+.chart-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+.chart-title {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 1rem;
+}
+.cw { position: relative; width: 100%; }
+
+/* ── COMPARE TABLE ── */
+.ctbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.ctbl th {
+  text-align: left;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+}
+.ctbl td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text2);
+}
+.ctbl tr:last-child td { border-bottom: none; }
+.ctbl tr.best td { color: var(--green); }
+.ctbl tr.best td:first-child::before {
+  content: '★ ';
+  color: var(--accent);
+}
+
+/* ── DIAGRAM SVG ── */
+.diag-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+/* ── ROI BARS ── */
+.roi-bar-wrap { margin-bottom: 0; }
+.roi-yr { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 12px; }
+.roi-lbl { width: 40px; color: var(--text3); text-align: right; flex-shrink: 0; }
+.roi-bg { flex: 1; height: 12px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.roi-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+.roi-amt { width: 80px; color: var(--text2); text-align: right; font-size: 11px; flex-shrink: 0; }
+
+/* ── GUIDANCE ── */
+.guide-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r2);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+.guide-card p {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.75;
+  margin-bottom: 0.75rem;
+}
+.guide-card p:last-child { margin-bottom: 0; }
+.guide-card strong { color: var(--text); font-weight: 500; }
+
+/* ── EXPORT BTN ── */
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  background: var(--bg3);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-top: 1rem;
+}
+.export-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── ERR ── */
+.err { font-size: 12px; color: var(--red); margin-top: 6px; display: none; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.7;
+}
+footer a { color: var(--text2); text-decoration: none; }
+footer a:hover { color: var(--accent); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  header { padding: 0 1rem; }
+  .hero { padding: 2.5rem 1rem 2rem; }
+  .main { padding: 0 1rem 4rem; }
+  .ogrid { grid-template-columns: repeat(3, 1fr); }
+  .mg { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">☀</div>
+    <div class="logo-text">Solar<span>Angle</span></div>
+  </div>
+  <div class="header-tag">Fixed Panel Optimizer</div>
+</header>
+
+<div class="hero">
+  <h1>Find the <em>ideal angle</em> for your solar panels</h1>
+  <p>Enter any location worldwide. Get real irradiance data from NREL's database, optimized tilt & azimuth for fixed panels, full ROI analysis, and CO₂ impact — in seconds.</p>
+  <div class="hero-badges">
+    <span class="hbadge lit">NREL PVWatts v6 data</span>
+    <span class="hbadge">Global coverage</span>
+    <span class="hbadge">No account needed</span>
+    <span class="hbadge">Free forever</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STEP 1: LOCATION -->
+  <div class="step" style="animation-delay:0.1s">
+    <div class="step-head">
+      <div class="step-num">1</div>
+      <div class="step-title">Location</div>
+    </div>
+    <div class="row">
+      <div>
+        <label class="fl">Search address or city</label>
+        <input type="text" id="addr" placeholder="e.g. Phoenix, AZ or 123 Main St, Austin"/>
+      </div>
+      <div style="flex:0 0 auto;display:flex;align-items:flex-end">
+        <button class="cb" onclick="geo()" style="white-space:nowrap;height:38px">Look up ↗</button>
+      </div>
+    </div>
+    <div class="err" id="geo-err">Location not found. Try a different city name.</div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px;text-align:center">— or enter coordinates directly —</div>
+    <div class="row">
+      <div><label class="fl">Latitude</label><input type="number" id="lat" placeholder="e.g. 33.45" step="0.01"/></div>
+      <div><label class="fl">Longitude</label><input type="number" id="lng" placeholder="e.g. -112.07" step="0.01"/></div>
+    </div>
+    <label class="fl">Climate type (used for international fallback estimates)</label>
+    <div class="btns" id="clim-btns">
+      <button class="cb active" data-v="sunny" onclick="sb(this,'clim')">☀ Sunny / arid</button>
+      <button class="cb" data-v="temperate" onclick="sb(this,'clim')">⛅ Temperate</button>
+      <button class="cb" data-v="cloudy" onclick="sb(this,'clim')">☁ Cloudy</button>
+      <button class="cb" data-v="tropical" onclick="sb(this,'clim')">🌧 Tropical</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: ORIENTATION -->
+  <div class="step" style="animation-delay:0.15s">
+    <div class="step-head">
+      <div class="step-num">2</div>
+      <div class="step-title">Orientation & Mount</div>
+    </div>
+    <label class="fl">Which direction does your roof or mount face?</label>
+    <div class="ogrid" id="obt">
+      <button class="ob" data-v="N" onclick="so(this)">↑ North<small>S. hemisphere ideal</small></button>
+      <button class="ob" data-v="NE" onclick="so(this)">↗ Northeast<small>&nbsp;</small></button>
+      <button class="ob" data-v="E" onclick="so(this)">→ East<small>Morning bias</small></button>
+      <button class="ob" data-v="SE" onclick="so(this)">↘ Southeast<small>&nbsp;</small></button>
+      <button class="ob active" data-v="S" onclick="so(this)">↓ South<small>N. hemisphere ideal ★</small></button>
+      <button class="ob" data-v="SW" onclick="so(this)">↙ Southwest<small>&nbsp;</small></button>
+      <button class="ob" data-v="W" onclick="so(this)">← West<small>Afternoon bias</small></button>
+      <button class="ob" data-v="NW" onclick="so(this)">↖ Northwest<small>&nbsp;</small></button>
+      <button class="ob" data-v="FLAT" onclick="so(this)">— Flat roof<small>Any azimuth</small></button>
+    </div>
+    <label class="fl" style="margin-top:4px">Mount type</label>
+    <div class="btns" id="mnt-btns">
+      <button class="cb active" data-v="fixed" onclick="sb(this,'mnt')">Fixed</button>
+      <button class="cb" data-v="1axis" onclick="sb(this,'mnt')">1-axis tracker (+25%)</button>
+      <button class="cb" data-v="2axis" onclick="sb(this,'mnt')">2-axis tracker (+35%)</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: SHADING -->
+  <div class="step" style="animation-delay:0.2s">
+    <div class="step-head">
+      <div class="step-num">3</div>
+      <div class="step-title">Shading & Obstructions</div>
+    </div>
+    <label class="fl">Obstacle height angle above horizon (trees, chimneys, buildings)</label>
+    <div class="slider-row">
+      <input type="range" id="sh-ang" min="0" max="45" value="0" step="1" oninput="document.getElementById('sh-out').textContent=this.value+'°'"/>
+      <span class="slider-val" id="sh-out">0°</span>
+    </div>
+    <label class="fl">Where is the obstacle relative to your panels?</label>
+    <div class="btns" id="shd-btns">
+      <button class="cb active" data-v="front" onclick="sb(this,'shd')">In front (equator side)</button>
+      <button class="cb" data-v="side" onclick="sb(this,'shd')">To the side</button>
+      <button class="cb" data-v="behind" onclick="sb(this,'shd')">Behind panels</button>
+    </div>
+    <label class="fl">General horizon obstruction (hills, dense trees, urban canyon)</label>
+    <div class="slider-row">
+      <input type="range" id="hz-ang" min="0" max="30" value="0" step="1" oninput="document.getElementById('hz-out').textContent=this.value+'°'"/>
+      <span class="slider-val" id="hz-out">0°</span>
+    </div>
+    <div style="font-size:11px;color:var(--text3)">0° = open sky &nbsp;·&nbsp; 10° = typical trees/houses &nbsp;·&nbsp; 20° = tall buildings or hills</div>
+  </div>
+
+  <!-- STEP 4: SYSTEM -->
+  <div class="step" style="animation-delay:0.25s">
+    <div class="step-head">
+      <div class="step-num">4</div>
+      <div class="step-title">System Specs</div>
+    </div>
+    <div class="row">
+      <div><label class="fl">Watts per panel</label><input type="number" id="pw" value="400" min="50" max="800"/></div>
+      <div><label class="fl">Number of panels</label>
+        <select id="pc">
+          <option value="1">1 panel</option><option value="2">2 panels</option>
+          <option value="4">4 panels</option><option value="6">6 panels</option>
+          <option value="8">8 panels</option><option value="10">10 panels</option>
+          <option value="12">12 panels</option><option value="16">16 panels</option>
+          <option value="20">20 panels</option><option value="24">24 panels</option>
+          <option value="30">30 panels</option><option value="40">40 panels</option>
+        </select>
+      </div>
+    </div>
+    <label class="fl">Panel efficiency tier</label>
+    <div class="btns" id="eff-btns">
+      <button class="cb" data-v="0.17" onclick="sb(this,'eff')">Standard 17%</button>
+      <button class="cb active" data-v="0.20" onclick="sb(this,'eff')">Mid-range 20%</button>
+      <button class="cb" data-v="0.23" onclick="sb(this,'eff')">Premium 23%</button>
+    </div>
+    <label class="fl">System losses (wiring, inverter, soiling, temperature)</label>
+    <div class="btns" id="loss-btns">
+      <button class="cb" data-v="10" onclick="sb(this,'loss')">Low 10%</button>
+      <button class="cb active" data-v="14" onclick="sb(this,'loss')">Typical 14%</button>
+      <button class="cb" data-v="20" onclick="sb(this,'loss')">High 20%</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: FINANCIALS -->
+  <div class="step" style="animation-delay:0.3s">
+    <div class="step-head">
+      <div class="step-num">5</div>
+      <div class="step-title">Financial Inputs</div>
+    </div>
+    <div class="row">
+      <div><label class="fl">Total installed system cost ($)</label><input type="number" id="cost" value="12000" placeholder="e.g. 12000"/></div>
+      <div><label class="fl">Rebates & incentives ($)</label><input type="number" id="rebate" value="3600" placeholder="e.g. 3600 (30% ITC)"/></div>
+    </div>
+    <div class="row">
+      <div><label class="fl">Electricity rate ($/kWh)</label><input type="number" id="rate" value="0.14" step="0.01"/></div>
+      <div></div>
+    </div>
+    <label class="fl">Annual electricity rate escalation</label>
+    <div class="btns" id="esc-btns">
+      <button class="cb" data-v="0" onclick="sb(this,'esc')">0% flat</button>
+      <button class="cb active" data-v="0.03" onclick="sb(this,'esc')">3% / year</button>
+      <button class="cb" data-v="0.05" onclick="sb(this,'esc')">5% / year</button>
+    </div>
+    <label class="fl">Grid CO₂ intensity</label>
+    <div class="btns" id="co2-btns">
+      <button class="cb" data-v="0.38" onclick="sb(this,'co2i')">Clean grid (0.38 lbs/kWh)</button>
+      <button class="cb active" data-v="0.82" onclick="sb(this,'co2i')">US average (0.82)</button>
+      <button class="cb" data-v="1.5" onclick="sb(this,'co2i')">Coal-heavy (1.5)</button>
+    </div>
+  </div>
+
+  <div id="lb" class="lbar"><div class="lbar-fill"></div></div>
+
+  <button class="calc-btn" id="calc-btn" onclick="run()">☀ Calculate Optimal Angles</button>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <div id="src-tag" class="src-tag"><div class="src-dot" id="src-dot"></div><span id="src-text"></span></div>
+
+    <div class="sh">Recommended settings</div>
+    <div class="mg" id="met"></div>
+
+    <div class="sh">Monthly AC output</div>
+    <div class="chart-card">
+      <div class="chart-title">Real irradiance data — kWh per month</div>
+      <div class="cw" style="height:210px"><canvas id="ch-month"></canvas></div>
+    </div>
+
+    <div class="sh">Orientation comparison</div>
+    <div class="chart-card" style="padding:0;overflow:hidden">
+      <table class="ctbl" id="cmp-tbl"></table>
+    </div>
+
+    <div class="sh">Cross-section diagram</div>
+    <div class="diag-card">
+      <svg id="diag" viewBox="0 0 520 175" width="100%" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="sh">25-year financial & CO₂ projection</div>
+    <div class="chart-card">
+      <div class="chart-title">Cumulative savings ($) and CO₂ offset (metric tons) over 25 years</div>
+      <div class="cw" style="height:230px"><canvas id="ch-roi"></canvas></div>
+    </div>
+
+    <div class="sh">Year-by-year savings</div>
+    <div class="chart-card">
+      <div class="chart-title">Annual electricity savings per year (with rate escalation & 0.25%/yr panel degradation)</div>
+      <div class="roi-bar-wrap" id="roi-bars"></div>
+    </div>
+
+    <div class="sh">CO₂ & environmental impact</div>
+    <div class="mg" id="co2-met"></div>
+
+    <div class="sh">Installation guidance</div>
+    <div class="guide-card" id="guide"></div>
+
+    <button class="export-btn" onclick="exportSpec()">↓ Download spec sheet (.txt)</button>
+
+  </div><!-- /results -->
+
+  <footer style="margin-top:4rem;border-radius:var(--r2)">
+    Solar irradiance data provided by <a href="https://developer.nrel.gov/docs/solar/pvwatts/v6/" target="_blank">NREL PVWatts® v6 API</a> using the DEMO_KEY (1000 req/day limit).<br>
+    Geocoding by <a href="https://nominatim.openstreetmap.org" target="_blank">OpenStreetMap Nominatim</a>. For non-US locations, estimates use solar geometry models.<br>
+    All calculations are estimates. Consult a licensed solar installer for system design. · Built with SolarAngle
+  </footer>
+
+</div><!-- /main -->
+
+<script>
+// ── STATE ──
+let clim='sunny', orient='S', mnt='fixed', shdDir='front', eff=0.20, sysLoss=14, esc=0.03, co2i=0.82;
+let chMonth=null, chRoi=null, lastR=null;
+
+const OD = {
+  S:{az:180,tm:1.00,op:1.00,lb:'South'},
+  N:{az:0,  tm:1.00,op:0.58,lb:'North'},
+  E:{az:90, tm:0.72,op:0.78,lb:'East'},
+  W:{az:270,tm:0.72,op:0.76,lb:'West'},
+  SE:{az:135,tm:0.93,op:0.94,lb:'Southeast'},
+  SW:{az:225,tm:0.93,op:0.92,lb:'Southwest'},
+  NE:{az:45, tm:0.65,op:0.68,lb:'Northeast'},
+  NW:{az:315,tm:0.65,op:0.66,lb:'Northwest'},
+  FLAT:{az:180,tm:0.0,op:0.89,lb:'Flat roof'}
+};
+
+// ── UI helpers ──
+function sb(btn, g) {
+  btn.parentElement.querySelectorAll('.cb,.ob').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if(g==='clim') clim = btn.dataset.v;
+  else if(g==='mnt') mnt = btn.dataset.v;
+  else if(g==='shd') shdDir = btn.dataset.v;
+  else if(g==='eff') eff = parseFloat(btn.dataset.v);
+  else if(g==='loss') sysLoss = parseInt(btn.dataset.v);
+  else if(g==='esc') esc = parseFloat(btn.dataset.v);
+  else if(g==='co2i') co2i = parseFloat(btn.dataset.v);
+}
+function so(btn) {
+  document.querySelectorAll('#obt .ob').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  orient = btn.dataset.v;
+}
+
+// ── GEOCODE ──
+async function geo() {
+  document.getElementById('geo-err').style.display = 'none';
+  const a = document.getElementById('addr').value.trim();
+  if (!a) return;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(a)}&format=json&limit=1`, {headers:{'Accept-Language':'en'}});
+    const d = await r.json();
+    if (!d.length) { document.getElementById('geo-err').style.display='block'; return; }
+    document.getElementById('lat').value = parseFloat(d[0].lat).toFixed(4);
+    document.getElementById('lng').value = parseFloat(d[0].lon).toFixed(4);
+  } catch(e) { document.getElementById('geo-err').style.display='block'; }
+}
+document.getElementById('addr').addEventListener('keydown', e => { if(e.key==='Enter') geo(); });
+
+// ── SOLAR MATH ──
+function toR(d) { return d * Math.PI / 180; }
+function decl(doy) { return 23.45 * Math.sin(toR(360/365*(doy-81))); }
+function baseTilt(al) {
+  if(al<=25) return al*0.87;
+  if(al<=50) return al*0.76+3.1;
+  return al*0.6+11;
+}
+function climAdj(c) { return{sunny:0,temperate:5,cloudy:10,tropical:-3}[c]||0; }
+function shadeLoss() {
+  const sa = parseInt(document.getElementById('sh-ang').value);
+  const ha = parseInt(document.getElementById('hz-ang').value);
+  let l = shdDir==='front' ? sa*0.022 : shdDir==='side' ? sa*0.01 : sa*0.004;
+  l += ha*0.018;
+  return Math.min(l, 0.55);
+}
+
+// ── NREL API ──
+async function fetchPVW(lat, lon, tilt, az, capKw, losses) {
+  const p = new URLSearchParams({api_key:'DEMO_KEY',lat,lon,system_capacity:capKw.toFixed(3),azimuth:az,tilt:tilt.toFixed(1),array_type:1,module_type:1,losses,timeframe:'monthly'});
+  const r = await fetch(`https://developer.nrel.gov/api/pvwatts/v6.json?${p}`);
+  if(!r.ok) throw new Error('API '+r.status);
+  const d = await r.json();
+  if(d.errors && d.errors.length) throw new Error(d.errors[0]);
+  return d;
+}
+
+// ── FALLBACK MODEL ──
+function fallbackMonthly(lat, capKw, losses, op, mntBonus) {
+  const al = Math.abs(lat), isN = lat>=0;
+  const psh = Math.max(2.5,6.5-al*0.045) * {sunny:1.0,temperate:0.82,cloudy:0.62,tropical:0.88}[clim];
+  const middays=[15,46,74,105,135,166,196,227,258,288,319,349];
+  const dim=[31,28,31,30,31,30,31,31,30,31,30,31];
+  return middays.map((doy,i) => {
+    const dc=decl(doy);
+    const ef=Math.max(0.3,Math.cos(toR(al-dc)));
+    const seas=isN?(doy<180?0.85+0.15*(doy/180):1.15-0.15*((doy-180)/185)):(doy<180?1.15-0.15*(doy/180):0.85+0.15*((doy-180)/185));
+    return Math.round(capKw*psh*dim[i]*op*(1-shadeLoss())*mntBonus*ef*seas*(1-(losses/100)));
+  });
+}
+
+// ── MAIN CALCULATE ──
+async function run() {
+  const lat = parseFloat(document.getElementById('lat').value);
+  const lon = parseFloat(document.getElementById('lng').value);
+  if(isNaN(lat)||isNaN(lon)||lat<-90||lat>90) { alert('Please enter valid coordinates first (Step 1).'); return; }
+
+  const isN = lat>=0, al = Math.abs(lat);
+  const o = OD[orient];
+  const bt = baseTilt(al), ca = climAdj(clim);
+  const ft = orient==='FLAT' ? 5 : Math.max(0, Math.min(85, (bt+ca)*o.tm));
+  const sl = shadeLoss();
+  const pw = parseFloat(document.getElementById('pw').value)||400;
+  const pc = parseInt(document.getElementById('pc').value)||1;
+  const totalW = pw*pc;
+  const capKw = totalW/1000*(1-sl);
+  const losses = sysLoss;
+  const mntBonus = {fixed:1.0,'1axis':1.25,'2axis':1.35}[mnt]||1.0;
+  const rate = parseFloat(document.getElementById('rate').value)||0.14;
+  const cost = parseFloat(document.getElementById('cost').value)||12000;
+  const rebate = parseFloat(document.getElementById('rebate').value)||0;
+  const netCost = Math.max(0, cost-rebate);
+
+  // UI loading state
+  document.getElementById('lb').style.display='block';
+  document.getElementById('calc-btn').disabled=true;
+  document.getElementById('calc-btn').textContent='Fetching solar data...';
+  document.getElementById('src-tag').style.display='none';
+
+  let monthlyAC, annualAC, dataSource, isLive=false;
+  try {
+    const d = await fetchPVW(lat,lon,ft,o.az,capKw,losses);
+    monthlyAC = d.outputs.ac_monthly.map(v => Math.round(v*mntBonus*o.op));
+    annualAC = Math.round(d.outputs.ac_annual*mntBonus*o.op);
+    const si = d.station_info;
+    const loc = [si.city,si.state].filter(Boolean).join(', ');
+    const dist = si.distance ? ` · ${Math.round(si.distance)} mi from your location` : '';
+    dataSource = `NREL PVWatts v6 · ${loc}${dist}`;
+    isLive = true;
+  } catch(e) {
+    monthlyAC = fallbackMonthly(lat, capKw, losses, o.op, mntBonus);
+    annualAC = monthlyAC.reduce((a,b)=>a+b,0);
+    dataSource = 'Estimated (outside NREL US coverage area)';
+    isLive = false;
+  }
+
+  // ROI
+  const years=25;
+  let cumSav=[], cumCo2=[], paybackYr=null, running=0;
+  for(let y=1;y<=years;y++){
+    const rv=rate*Math.pow(1+esc,y-1);
+    const ykwh=annualAC*Math.pow(0.9975,y);
+    running+=ykwh*rv;
+    if(!paybackYr && running>=netCost) paybackYr=y;
+    cumSav.push(Math.round(running));
+    cumCo2.push(Math.round(annualAC*y*co2i/2000*10)/10);
+  }
+  const yr25=cumSav[24];
+  const roi=Math.round((yr25-netCost)/netCost*100);
+
+  lastR={lat,lon,ft,orient,o,bt,ca,sl,totalW,annualAC,monthlyAC,rate,cost,rebate,netCost,paybackYr,yr25,roi,cumSav,cumCo2,clim,mnt,al,isN,losses,mntBonus,capKw,pw,pc,dataSource};
+
+  // Reset UI
+  document.getElementById('lb').style.display='none';
+  document.getElementById('calc-btn').disabled=false;
+  document.getElementById('calc-btn').textContent='☀ Recalculate';
+  document.getElementById('src-dot').className='src-dot'+(isLive?'':' est');
+  document.getElementById('src-text').textContent=dataSource;
+  document.getElementById('src-tag').style.display='inline-flex';
+
+  renderMet(lastR);
+  renderMonthChart(monthlyAC);
+  await renderCompare(al,bt,ca,sl,capKw,losses,mntBonus,rate,lat,lon);
+  drawDiag(ft,isN,o.az);
+  renderRoiChart(cumSav,cumCo2,netCost);
+  renderRoiBars(annualAC,rate,netCost);
+  renderCo2(annualAC,co2i);
+  renderGuide(lastR);
+
+  document.getElementById('results').style.display='block';
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderMet(r){
+  const pb = r.paybackYr ? r.paybackYr+' yr' : '>25 yr';
+  const isIdeal=(r.orient==='S'&&r.isN)||(r.orient==='N'&&!r.isN);
+  document.getElementById('met').innerHTML=`
+    <div class="mc accent"><div class="mc-l">Tilt angle</div><div class="mc-v">${Math.round(r.ft)}°</div><div class="mc-s">from horizontal</div></div>
+    <div class="mc"><div class="mc-l">Azimuth</div><div class="mc-v">${r.o.az}°</div><div class="mc-s">${r.o.lb}${isIdeal?' ✓':' ⚠'}</div></div>
+    <div class="mc green"><div class="mc-l">Annual output</div><div class="mc-v">${r.annualAC.toLocaleString()}</div><div class="mc-s">kWh / year</div></div>
+    <div class="mc"><div class="mc-l">Shading loss</div><div class="mc-v">${Math.round(r.sl*100)}%</div><div class="mc-s">from obstacles</div></div>
+    <div class="mc blue"><div class="mc-l">Payback period</div><div class="mc-v">${pb}</div><div class="mc-s">net of rebates</div></div>
+    <div class="mc accent"><div class="mc-l">25-yr ROI</div><div class="mc-v">${r.roi}%</div><div class="mc-s">$${r.yr25.toLocaleString()} total</div></div>
+  `;
+}
+
+function renderMonthChart(monthly){
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if(chMonth) chMonth.destroy();
+  chMonth = new Chart(document.getElementById('ch-month'),{
+    type:'bar',
+    data:{labels:months,datasets:[{label:'AC output (kWh)',data:monthly,backgroundColor:'rgba(240,192,64,0.7)',borderColor:'#f0c040',borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{
+      y:{title:{display:true,text:'kWh',color:'#555e72',font:{size:11,family:'DM Mono'}},ticks:{color:'#555e72',font:{size:11,family:'DM Mono'}},grid:{color:'rgba(255,255,255,0.05)'}},
+      x:{ticks:{color:'#555e72',font:{size:11,family:'DM Mono'}},grid:{color:'rgba(255,255,255,0.05)'}}
+    }}
+  });
+}
+
+async function renderCompare(al,bt,ca,sl,capKw,losses,mntBonus,rate,lat,lon){
+  const ks=['S','SE','SW','E','W','N','FLAT'];
+  const rows = await Promise.all(ks.map(async k=>{
+    const o=OD[k];
+    const t=k==='FLAT'?5:Math.max(0,Math.min(85,(bt+ca)*o.tm));
+    let kwh;
+    try{const d=await fetchPVW(lat,lon,t,o.az,capKw,losses);kwh=Math.round(d.outputs.ac_annual*mntBonus*o.op);}
+    catch(e){kwh=Math.round(capKw*3.5*365*o.op*(1-sl)*mntBonus*(1-losses/100));}
+    return{k,lb:o.lb,t:Math.round(t),kwh,sav:Math.round(kwh*rate)};
+  }));
+  rows.sort((a,b)=>b.kwh-a.kwh);
+  const best=rows[0].kwh;
+  let h='<thead><tr><th>Orientation</th><th>Tilt</th><th>kWh / yr</th><th>Savings / yr</th><th>vs. best</th></tr></thead><tbody>';
+  rows.forEach((r,i)=>{
+    h+=`<tr class="${i===0?'best':''}"><td>${r.lb}</td><td>${r.t}°</td><td>${r.kwh.toLocaleString()}</td><td>$${r.sav.toLocaleString()}</td><td>${i===0?'—':'-'+Math.round((best-r.kwh)/best*100)+'%'}</td></tr>`;
+  });
+  h+='</tbody>';
+  document.getElementById('cmp-tbl').innerHTML=h;
+}
+
+function drawDiag(td,isN,az){
+  const svg=document.getElementById('diag');
+  const px=210,py=140,len=145,rad=toR(td);
+  const ex=px+len*Math.cos(Math.PI-rad), ey=py-len*Math.sin(Math.PI-rad);
+  svg.innerHTML=`
+    <defs><linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a2e38"/><stop offset="100%" stop-color="#1a1e26"/></linearGradient></defs>
+    <rect x="40" y="${py}" width="440" height="20" fill="url(#gnd)" rx="2"/>
+    <line x1="40" y1="${py}" x2="480" y2="${py}" stroke="#3a3e48" stroke-width="1.5"/>
+    <line x1="${px}" y1="${py}" x2="${ex}" y2="${ey}" stroke="#f0c040" stroke-width="9" stroke-linecap="round"/>
+    <line x1="${px-3}" y1="${py}" x2="${ex-3}" y2="${ey}" stroke="rgba(240,192,64,0.15)" stroke-width="3" stroke-linecap="round"/>
+    <line x1="${px}" y1="${py}" x2="${px}" y2="${py-82}" stroke="#3a3e48" stroke-width="1" stroke-dasharray="4,3"/>
+    <circle cx="420" cy="50" r="20" fill="#f0c040" opacity="0.15"/>
+    <circle cx="420" cy="50" r="14" fill="#f0c040" opacity="0.9"/>
+    <text x="420" y="54" text-anchor="middle" font-size="10" fill="#0c0e10" font-weight="700" font-family="Syne,sans-serif">SUN</text>
+    <path d="M ${px} ${py-54} A 54 54 0 0 ${isN?0:1} ${px+54*Math.sin(rad)} ${py-54*Math.cos(rad)}" fill="none" stroke="#f0c040" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="${px+64*Math.sin(rad/2)}" y="${py-64*Math.cos(rad/2)+4}" font-size="15" fill="#f0c040" font-weight="700" font-family="Syne,sans-serif">${Math.round(td)}°</text>
+    <text x="${(px+ex)/2-6}" y="${(py+ey)/2-10}" font-size="11" fill="rgba(240,192,64,0.7)" font-family="DM Mono,monospace">panel</text>
+    <text x="50" y="165" font-size="11" fill="#555e72" font-family="DM Mono,monospace">${isN?'← North':'South →'}</text>
+    <text x="430" y="165" font-size="11" fill="#555e72" font-family="DM Mono,monospace">${isN?'South →':'← North'}</text>
+    <text x="260" y="24" text-anchor="middle" font-size="11" fill="#8a90a0" font-family="DM Mono,monospace">Face: ${az}° ${OD[orient].lb}</text>
+  `;
+}
+
+function renderRoiChart(cumSav,cumCo2,netCost){
+  const yrs=Array.from({length:25},(_,i)=>i+1);
+  if(chRoi) chRoi.destroy();
+  chRoi=new Chart(document.getElementById('ch-roi'),{
+    type:'line',
+    data:{labels:yrs,datasets:[
+      {label:'Cumulative savings ($)',data:cumSav,borderColor:'#f0c040',backgroundColor:'rgba(240,192,64,0.08)',fill:true,tension:0.35,borderWidth:2,pointRadius:0,yAxisID:'y1'},
+      {label:'CO₂ offset (metric tons)',data:cumCo2,borderColor:'#3ab87a',backgroundColor:'transparent',fill:false,tension:0.35,borderWidth:2,pointRadius:0,yAxisID:'y2',borderDash:[5,3]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:true,labels:{color:'#8a90a0',font:{size:11,family:'DM Mono'},boxWidth:10,padding:14}},
+        annotation:{annotations:{pb:{type:'line',yMin:netCost,yMax:netCost,borderColor:'rgba(224,80,80,0.5)',borderWidth:1.5,borderDash:[4,3],yScaleID:'y1',label:{display:true,content:'Break-even',color:'#e05050',font:{size:10,family:'DM Mono'}}}}}
+      },
+      scales:{
+        y1:{title:{display:true,text:'$ savings',color:'#555e72',font:{size:11,family:'DM Mono'}},ticks:{color:'#555e72',font:{size:11,family:'DM Mono'}},grid:{color:'rgba(255,255,255,0.05)'}},
+        y2:{position:'right',title:{display:true,text:'CO₂ tons',color:'#555e72',font:{size:11,family:'DM Mono'}},ticks:{color:'#555e72',font:{size:11,family:'DM Mono'}},grid:{display:false}},
+        x:{title:{display:true,text:'Year',color:'#555e72',font:{size:11,family:'DM Mono'}},ticks:{color:'#555e72',font:{size:11,family:'DM Mono'},maxTicksLimit:13},grid:{color:'rgba(255,255,255,0.05)'}}
+      }
+    }
+  });
+}
+
+function renderRoiBars(annKwh,rate,netCost){
+  const wrap=document.getElementById('roi-bars');
+  const maxSav=annKwh*rate*Math.pow(1+esc,24)*1.1;
+  let html='';
+  for(let y=1;y<=25;y++){
+    const rv=rate*Math.pow(1+esc,y-1);
+    const ykwh=annKwh*Math.pow(0.9975,y);
+    const sav=Math.round(ykwh*rv);
+    const pct=Math.min(100,Math.round(sav/maxSav*100));
+    const progress=y/25;
+    const r=Math.round(74+progress*166);
+    const g=Math.round(192-progress*30);
+    const b=Math.round(64);
+    const col=`rgb(${r},${g},${b})`;
+    let cumRunning=0;
+    for(let j=1;j<=y;j++) cumRunning+=annKwh*Math.pow(0.9975,j)*rate*Math.pow(1+esc,j-1);
+    const isPb=cumRunning>=netCost&&(y===1||(()=>{let cr=0;for(let j=1;j<y;j++)cr+=annKwh*Math.pow(0.9975,j)*rate*Math.pow(1+esc,j-1);return cr<netCost;})());
+    html+=`<div class="roi-yr"><span class="roi-lbl">Yr ${y}</span><div class="roi-bg"><div class="roi-fill" style="width:${pct}%;background:${col}"></div></div><span class="roi-amt">$${sav.toLocaleString()}/yr${isPb?' ← payback':''}</span></div>`;
+  }
+  wrap.innerHTML=html;
+}
+
+function renderCo2(annKwh,f){
+  const lbs25=Math.round(annKwh*25*f);
+  const tons25=Math.round(lbs25/2000);
+  const cars=Math.round(tons25/4.6);
+  const trees=Math.round(tons25*40);
+  const homes=Math.round(tons25/7.5);
+  document.getElementById('co2-met').innerHTML=`
+    <div class="mc green"><div class="mc-l">Annual CO₂ offset</div><div class="mc-v">${Math.round(annKwh*f/2000*10)/10}</div><div class="mc-s">metric tons / year</div></div>
+    <div class="mc green"><div class="mc-l">25-year CO₂ offset</div><div class="mc-v">${tons25}</div><div class="mc-s">metric tons total</div></div>
+    <div class="mc"><div class="mc-l">≈ Cars off road</div><div class="mc-v">${cars}</div><div class="mc-s">for 25 years</div></div>
+    <div class="mc"><div class="mc-l">≈ Trees planted</div><div class="mc-v">${trees.toLocaleString()}</div><div class="mc-s">equivalent impact</div></div>
+    <div class="mc"><div class="mc-l">≈ Homes powered</div><div class="mc-v">${homes}</div><div class="mc-s">for 25 years</div></div>
+  `;
+}
+
+function renderGuide(r){
+  const isIdeal=(r.orient==='S'&&r.isN)||(r.orient==='N'&&!r.isN);
+  const pb=r.paybackYr?`<strong>${r.paybackYr} years</strong>`:'more than 25 years';
+  const oPen=isIdeal?'':`<p><strong>Orientation note:</strong> ${r.o.lb}-facing panels produce approximately ${Math.round((1-r.o.op)*100)}% less than an ideal equator-facing installation. Tilt adjusted to ${Math.round(r.ft)}° — ${r.orient==='E'||r.orient==='W'?'shallower to match the lower sun angle during morning/afternoon peak hours':'scaled for diagonal sun exposure patterns'}.</p>`;
+  const shNote=r.sl>0.1?`<p><strong>Shading concern:</strong> Your inputs estimate a ${Math.round(r.sl*100)}% shading loss. Consider microinverters or DC power optimizers to minimize string-level shading penalties, or reposition panels for a clearer horizon.</p>`:'';
+  const mntNote=r.mnt!=='fixed'?`<p><strong>Tracker note:</strong> ${r.mnt==='1axis'?'A single-axis tracker adds ~25% annual output':'A dual-axis tracker adds ~35% annual output'} by following the sun. Factor in additional cost ($800–2,500/panel) when calculating ROI.</p>`:'';
+  const rowSpacing=Math.round((Math.cos(toR(r.ft))*2+0.5)*10)/10;
+  document.getElementById('guide').innerHTML=`
+    ${oPen}
+    <p><strong>Tilt rationale:</strong> Base angle of ${Math.round(r.bt)}° derived from latitude ${r.al.toFixed(1)}°, adjusted ${r.ca>=0?'+':''}${r.ca}° for ${r.clim} climate${r.orient!=='FLAT'&&r.o.tm<1?`, then scaled to ${Math.round(r.o.tm*100)}% for ${r.o.lb} orientation`:''}.</p>
+    <p><strong>Financial summary:</strong> Net system cost $${r.netCost.toLocaleString()} after rebates/incentives. Estimated payback period ${pb}. 25-year cumulative savings $${r.yr25.toLocaleString()} (${r.roi}% total ROI).</p>
+    <p><strong>Ground mount row spacing:</strong> Use at least <strong>${rowSpacing}× the panel length</strong> between rows to prevent inter-row shading at winter solstice solar noon.</p>
+    <p><strong>Peak production window:</strong> Ensure no shading between 9 AM – 3 PM local solar time — this window accounts for roughly 80% of daily energy production. ${r.orient==='E'?'East-facing panels peak 7–11 AM.':r.orient==='W'?'West-facing panels peak 1–5 PM.':''}</p>
+    ${shNote}${mntNote}
+    <p><strong>Seasonal adjustment option:</strong> If your mount allows manual tilt adjustment, use <strong>${Math.min(85,Math.round(r.ft+15))}°</strong> in winter and <strong>${Math.max(0,Math.round(r.ft-15))}°</strong> in summer to gain an estimated 10–15% more annual yield than a fixed setting.</p>
+    <p><strong>Panel degradation:</strong> This analysis assumes 0.25% annual output degradation, typical for modern monocrystalline panels. Most quality panels carry a 25-year performance warranty guaranteeing ≥80% of rated output.</p>
+  `;
+}
+
+function exportSpec(){
+  if(!lastR) return;
+  const r=lastR;
+  const s=`SOLAR INSTALLATION SPEC SHEET
+${'═'.repeat(48)}
+Generated: ${new Date().toLocaleString()}
+Tool: SolarAngle — Fixed Panel Optimizer
+
+LOCATION
+  Coordinates:    ${r.lat.toFixed(4)}°, ${r.lon.toFixed(4)}°
+  Hemisphere:     ${r.isN?'Northern':'Southern'}
+  Climate:        ${r.clim}
+  Data source:    ${r.dataSource}
+
+RECOMMENDED PANEL SETTINGS
+  Orientation:    ${r.o.lb} (${r.o.az}°)
+  Optimal tilt:   ${Math.round(r.ft)}° from horizontal
+    Base (lat):   ${Math.round(r.bt)}°
+    Climate adj:  ${r.ca>=0?'+':''}${r.ca}°
+    Orient. adj:  ×${r.o.tm.toFixed(2)} (${r.o.lb})
+  Mount type:     ${r.mnt}
+  Shading loss:   ${Math.round(r.sl*100)}%
+  System losses:  ${r.losses}%
+
+SYSTEM
+  Per panel:      ${r.pw}W × ${r.pc} panels = ${r.totalW}W DC
+  Effective cap:  ${r.capKw.toFixed(2)} kW (after shading)
+  Annual AC out:  ${r.annualAC.toLocaleString()} kWh/year
+
+FINANCIAL SUMMARY
+  Installed cost: $${r.cost.toLocaleString()}
+  Rebates:       -$${r.rebate.toLocaleString()}
+  Net cost:       $${r.netCost.toLocaleString()}
+  Payback period: ${r.paybackYr?r.paybackYr+' years':'> 25 years'}
+  25-year savings:$${r.yr25.toLocaleString()}
+  25-year ROI:    ${r.roi}%
+
+CO₂ IMPACT (${co2i} lbs/kWh grid intensity)
+  Annual offset:  ${Math.round(r.annualAC*co2i/2000*10)/10} metric tons/year
+  25-year offset: ${Math.round(r.annualAC*25*co2i/2000)} metric tons
+  ≈ Cars off road: ${Math.round(r.annualAC*25*co2i/2000/4.6)} for 25 years
+  ≈ Trees planted: ${Math.round(r.annualAC*25*co2i/2000*40).toLocaleString()} equivalent
+
+${'─'.repeat(48)}
+Data: NREL PVWatts® v6 API / solar geometry model
+Disclaimer: All values are estimates. Consult a
+licensed solar installer for final system design.
+`;
+  const b=new Blob([s],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='solar-spec-sheet.txt';
+  a.click();
+}
+</script>
+</body>
+</html>
